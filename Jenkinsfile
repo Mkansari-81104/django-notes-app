@@ -1,49 +1,29 @@
-@Library ('sharedrepo') _
-pipeline {
-    agent {
-        label 'jetha'
-    }
-
-    stages {
-        stage('hello'){
+@Library('Shared')_
+pipeline{
+    agent { label 'dev-server'}
+    
+    stages{
+        stage("Code clone"){
             steps{
-                script{
-                    hello()
-                }
+                sh "whoami"
+            clone("https://github.com/LondheShubham153/django-notes-app.git","main")
             }
         }
-        stage('Code') {
-            steps {
-                echo 'This is cloning the code'
-
-                git url: 'https://github.com/dipakkokate707-maker/django-notes-app.git',
-                    branch: 'main'
-
-                echo 'Code cloned successfully'
+        stage("Code Build"){
+            steps{
+            dockerbuild("notes-app","latest")
             }
         }
-
-        stage('Build') {
-            steps {
-                echo 'This is building the code'
-
-                sh 'docker build -t notes-app:latest .'
+        stage("Push to DockerHub"){
+            steps{
+                dockerpush("dockerHubCreds","notes-app","latest")
             }
         }
-
-        stage('Test') {
-            steps {
-                echo 'This is testing the code'
-            
+        stage("Deploy"){
+            steps{
+                deploy()
             }
         }
-
-         stage('Deploy') {
-            steps {
-                echo 'Deploying the app'
-                sh 'docker compose down || true'
-                sh 'docker compose up -d'
-            }
-        }
+        
     }
 }
